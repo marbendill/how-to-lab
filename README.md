@@ -16,7 +16,7 @@ You're welcome to use these labs to learn, teach and experiment. You just can't 
 
 - **Code** (scripts, Python, Dockerfiles, compose and autoinstall files, the web app): [PolyForm Noncommercial 1.0.0](LICENSE).
 - **Guides and lab content** (the `README.md` guides, sample emails and text files): [CC BY-NC-SA 4.0](LICENSE-docs).
-  Credit "Marbendill" and link to this repo. If you share a changed version, use the same license.
+  Credit "Marbendill" and link to the [YouTube channel](https://www.youtube.com/@MarbendillLLC). If you share a changed version, use the same license.
 
 **Instructors** may use these labs in classes, paid or not. Just don't sell the labs themselves or repackage them into a paid product.
 
