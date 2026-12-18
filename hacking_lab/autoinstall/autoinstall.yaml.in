@@ -1,0 +1,60 @@
+#cloud-config
+# Ubuntu Server autoinstall for the lab VM "ubuntu-server". make-iso.sh puts it at the root of a copy of the
+# installer ISO (with @PASSWORD_HASH@ filled in) and adds "autoinstall" to the boot menu, so nothing is asked.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard: { layout: us }
+  timezone: Etc/UTC
+  identity:
+    hostname: ubuntu-server
+    realname: Lab
+    username: lab
+    password: '@PASSWORD_HASH@'
+  ssh:
+    install-server: true
+    allow-pw: true
+  # DHCP for the install (the VM is on Shared). The lab's fixed address is in 05-lab.network below.
+  network:
+    version: 2
+    ethernets:
+      lab: { match: { name: "en*" }, dhcp4: true, dhcp6: false }
+  storage:
+    layout: { name: direct }
+  # Power off when done: with "reboot" the VM could boot the installer again.
+  shutdown: poweroff
+  # First boot of the installed system: install Parallels Tools from the second CD drive, so that
+  # `prlctl exec` works. It needs the network, which the VM has while it is still on Shared.
+  user-data:
+    # The network for the lab, as networkd's own file: DHCP while on Shared, plus a fixed address that still
+    # works on Host-Only with DHCP off. Not in netplan: Parallels Tools (prl_nettool) runs `netplan apply` on
+    # every adapter change with umask 077, and networkd cannot read the 0600 file that netplan then writes.
+    # 05- sorts before netplan's 10-, so networkd uses this file.
+    write_files:
+      - path: /etc/systemd/network/05-lab.network
+        permissions: '0644'
+        content: |
+          [Match]
+          Name=en*
+
+          [Network]
+          DHCP=ipv4
+          Address=10.37.129.20/24
+
+          [Link]
+          RequiredForOnline=no
+    runcmd:
+      # write_files runs after networkd has already set up the link on this first boot: load 05-lab now.
+      - [networkctl, reload]
+      - for dev in /sys/class/net/en*; do networkctl reconfigure "${dev##*/}"; done
+      - |
+        for d in /dev/sr0 /dev/sr1 /dev/sr2; do
+          mkdir -p /mnt/prltools
+          mount -o ro "$d" /mnt/prltools 2>/dev/null || continue
+          if [ -x /mnt/prltools/install ] && [ -d /mnt/prltools/installer ]; then
+            /mnt/prltools/install --install-unattended-with-deps > /var/log/prltools-install.log 2>&1
+            umount /mnt/prltools
+            break
+          fi
+          umount /mnt/prltools
+        done
