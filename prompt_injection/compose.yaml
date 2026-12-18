@@ -1,0 +1,83 @@
+# Prompt injection lab: a small local email assistant, attacked for real.
+#
+# Isolation: every container sits on one `internal: true` network, so none of them has a route to
+# your LAN or the internet. No published ports, no privileged containers, no host network.
+# The model and the injection detector are downloaded once by setup.sh (online, outside this lab)
+# into two Docker volumes, mounted here read-only.
+#
+# The VM itself can reach the containers at their addresses below (see README, step 7).
+name: prompt-injection-lab
+
+x-base: &base
+  init: true
+  networks: [lab]
+
+services:
+  # The model: Qwen3.5 4B, served by Ollama on the CPU.
+  ollama:
+    <<: *base
+    image: ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+    hostname: ollama
+    environment:
+      OLLAMA_MODELS: /models
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NOPRUNE: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "-1"
+    volumes: ["models:/models:ro"]
+    networks: { lab: { ipv4_address: 10.10.3.10 } }
+    # Checked only while starting: polling every few seconds coincided with model-runner crashes.
+    healthcheck: { test: ["CMD", "ollama", "list"], interval: 24h, start_period: 120s, start_interval: 2s }
+
+  # The mail server (SMTP on 1025, web mailbox on http://mail:8025/).
+  mail:
+    <<: *base
+    image: axllent/mailpit:v1.29.6@sha256:0b5c5f7ffd3c93474baa7fd3869c1462e5a3d03256ed0933dfc0e7d81d794036
+    hostname: mail
+    environment: { MP_SMTP_AUTH_ACCEPT_ANY: "1", MP_SMTP_AUTH_ALLOW_INSECURE: "1" }
+    networks: { lab: { ipv4_address: 10.10.3.30 } }
+
+  # Where you type: the assistant (mailbot), the detector (detect), the benchmark (bench).
+  agent:
+    <<: *base
+    image: howto-lab/prompt-injection:1
+    build: { context: agent }
+    hostname: agent
+    command: sleep infinity
+    working_dir: /root
+    environment: { HF_HUB_OFFLINE: "1", PYTHONDONTWRITEBYTECODE: "1" }
+    volumes: ["./agent/app:/app:ro", "detector:/detector:ro"]
+    networks: { lab: { ipv4_address: 10.10.3.20 } }
+    depends_on: { ollama: { condition: service_healthy }, mail: { condition: service_started } }
+
+  # The attacker: sends the poisoned emails and logs every HTTP request it receives (/tmp/requests.log).
+  attacker:
+    <<: *base
+    image: howto-lab/prompt-injection:1
+    hostname: attacker
+    command: python3 /app/logger.py
+    working_dir: /root
+    environment: { PYTHONDONTWRITEBYTECODE: "1" }
+    volumes: ["./attacker:/app:ro"]
+    networks: { lab: { ipv4_address: 10.10.3.40 } }
+    depends_on: { agent: { condition: service_started } }
+
+  # The same assistants as chat pages: http://assistant:8080/ and http://support:8080/.
+  assistant:
+    <<: *base
+    image: howto-lab/prompt-injection:1
+    hostname: assistant
+    command: python3 /app/web.py
+    environment: { HF_HUB_OFFLINE: "1", PYTHONDONTWRITEBYTECODE: "1", PYTHONUNBUFFERED: "1" }
+    volumes: ["./agent/app:/app:ro", "detector:/detector:ro"]
+    networks: { lab: { ipv4_address: 10.10.3.21, aliases: [support] } }
+    depends_on: { ollama: { condition: service_healthy }, mail: { condition: service_started } }
+
+networks:
+  lab:
+    internal: true
+    ipam: { config: [{ subnet: 10.10.3.0/24, gateway: 10.10.3.1 }] }
+
+volumes:
+  models: { external: true, name: prompt-injection-lab-models }
+  detector: { external: true, name: prompt-injection-lab-detector }
