@@ -1,0 +1,70 @@
+# --- Secrets and credentials (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*_rsa
+*_ed25519
+credentials*.json
+secrets*.json
+service-account*.json
+*.tfvars
+.netrc
+.npmrc
+.pypirc
+.htpasswd
+
+# --- Local Docker overrides (often hold local paths or keys) ---
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yaml
+docker-compose.override.yml
+
+# --- Downloaded models and large artifacts (setup.sh fetches these into Docker volumes) ---
+*.onnx
+*.gguf
+*.safetensors
+*.bin
+models/
+detector/
+
+# --- Lab runtime output ---
+*.log
+requests.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# --- Editors and IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Windows ---
+Thumbs.db
+desktop.ini
