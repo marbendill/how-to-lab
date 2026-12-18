@@ -9,3 +9,15 @@ episode's lab on your own computer, plus a step-by-step guide (its `README.md`) 
 | [`hacking_lab/`](hacking_lab/README.md) | Episode 3: *Build a free hacking lab that can't touch your home network* | Four VMs (Kali, Windows 11, an Ubuntu server and a deliberately weak target) on a network cut off from your home and the internet, with snapshots to reset them. Parallels Desktop Pro on a Mac, or VirtualBox on a Windows PC |
 
 Use these labs only on computers you own. Nothing in them is meant to be pointed at real systems.
+
+## License
+
+You're welcome to use these labs to learn, teach and experiment. You just can't make money from them.
+
+- **Code** (scripts, Python, Dockerfiles, compose and autoinstall files, the web app): [PolyForm Noncommercial 1.0.0](LICENSE).
+- **Guides and lab content** (the `README.md` guides, sample emails and text files): [CC BY-NC-SA 4.0](LICENSE-docs).
+  Credit "Marbendill" and link to this repo. If you share a changed version, use the same license.
+
+**Instructors** may use these labs in classes, paid or not. Just don't sell the labs themselves or repackage them into a paid product.
+
+Third-party software the labs download (Ollama, Mailpit, Kali, Windows, Ubuntu and others) keeps its own license.
