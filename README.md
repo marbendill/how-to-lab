@@ -8,6 +8,7 @@ episode's lab on your own computer, plus a step-by-step guide (its `README.md`) 
 | [`prompt_injection/`](prompt_injection/README.md) | Episode 2: *I poisoned my own AI assistant with one email (prompt injection)* | An Ubuntu VM (Parallels, VirtualBox or VMware Workstation) running a local AI email assistant, a mail server and an attacker on an isolated Docker network |
 | [`hacking_lab/`](hacking_lab/README.md) | Episode 3: *Build a free hacking lab that can't touch your home network* | Four VMs (Kali, Windows 11, an Ubuntu server and a deliberately weak target) on a network cut off from your home and the internet, with snapshots to reset them. Parallels Desktop Pro on a Mac, or VirtualBox on a Windows PC |
 | [`linux_shell/`](linux_shell/README.md) | Episode 4: *Dropped into a Linux shell? Your first 10 commands* | The hacking lab's Ubuntu server on its own, cut off from your home and the internet, with a user `lab` to answer five questions with ten commands: where am I, who am I, what is this machine, who else is here, what has it been doing |
+| [`ls_alias/`](ls_alias/README.md) | Episode 5: *Is ls really ls? Linux files, commands and a sneaky alias* | The same Ubuntu server, cut off from your home and the internet, with a home folder where `ls` gives two answers: a planted alias hides one file. You find it with `type`, `man`, `alias` and `diff`, then practise `mkdir`, `cp`, `mv`, `rm`, wildcards and links |
 
 Use these labs only on computers you own. Nothing in them is meant to be pointed at real systems.
 
