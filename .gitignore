@@ -37,6 +37,8 @@ detector/
 
 # --- Lab runtime output ---
 *.log
+# the one log that is the lab itself: the web server log of the log_pipeline guide
+!log_pipeline/access.log
 requests.log
 
 # --- Python ---
